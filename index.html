@@ -45,14 +45,14 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;min-h
 .adj{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:190px;margin:8px auto 0}
 #say{background:var(--soft)}#say .wrap{padding-block:12px}
 </style>
-<header><div class="wrap"><h1>トリクローム露出メモ</h1><span>ISO 400・f16<br><b id="ver">バージョン 5</b></span></div></header>
+<header><div class="wrap"><h1>トリクローム露出メモ</h1><span>ISO 400・f16<br><b id="ver">v9</b></span></div></header>
 <div id="warn" hidden><div class="wrap">この開き方では記録を保存できません。ホーム画面に追加したアプリか、通常のブラウザで開いてください。</div></div>
 
 <main id="v-shoot">
 <div class="wrap" style="padding-block:10px"><div class="seg sets" id="sets" role="group" aria-label="フィルターの種類"></div></div>
 <style>.seg.sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sets button{overflow-wrap:anywhere}</style>
 <div class="bands" id="bands"></div>
-<div id="say"><div class="wrap"><p id="msg" role="status"></p><button id="undoAdj" hidden style="margin-top:8px">提案のマークに戻す</button></div></div>
+<div id="say"><div class="wrap"><p id="msg" role="status"></p></div></div>
 <style>
 .head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
@@ -63,21 +63,26 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;min-h
 .rd small{display:block;color:var(--sub);font-size:13px;line-height:1.4}.rd small.bad{color:light-dark(#a80f00,#ff9c8f);font-weight:600}
 </style>
 <section class="wrap sec">
-<div class="head"><h2>測った露出</h2><div class="seg" id="unit"><button data-u="s">マーク</button><button data-u="ev">EV</button></div></div>
-<p class="sub" id="unitHelp"></p>
+<div class="head"><h2>測った露出（EV）</h2></div>
+<p class="sub">露出計のEV（ISO 100基準）を入れます。赤・緑・青は、フィルターを露出計にかぶせて測った値です。＋が明るい側です。</p>
 <div id="reads" style="margin-top:12px"></div>
 <button id="reEst" style="width:100%;margin-top:8px">別の場面：フィルターの値を推定に戻す</button>
 </section>
 <section class="wrap sec" style="padding-top:0">
-<h2>このコマの記録</h2>
-<form id="save" class="two" autocomplete="off">
-<label class="all">場所・被写体<input id="f-title" maxlength="80"></label>
-<label>フィルム<input id="f-film" maxlength="60" placeholder="例：手持ちのISO400"></label>
-<label>天気・光<select id="f-sky"><option value="">未選択<option>晴れ・順光<option>晴れ・逆光<option>薄曇り<option>曇り<option>雨<option>日陰<option>夕方<option>室内</select></label>
-<label>フィルム番号（何本目）<input id="f-roll" maxlength="20"></label>
-<label>コマ番号<input id="f-frame" type="number" inputmode="numeric" min="0" max="99"></label>
-<label class="all">メモ<textarea id="f-memo" rows="2" maxlength="500" placeholder="動く雲や水など"></textarea></label>
-<button class="main wide all">この条件で記録する</button>
+<div class="head"><h2>撮ったマーク</h2><button id="undoAdj" hidden>提案どおりにする</button></div>
+<div id="marks"></div>
+<h3 style="margin:16px 0 8px">撮った順番</h3><div class="ord" id="ord" role="group" aria-label="撮った順番"></div>
+<style>.ord{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ord button{display:flex;justify-content:center;align-items:center;gap:3px;padding:6px 2px;font-weight:700}.ord i{font-style:normal;color:#fff;width:26px;height:26px;line-height:26px;border-radius:50%;font-size:14px;text-align:center;flex:none}.ord [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}</style>
+<style>.mr{display:grid;grid-template-columns:52px repeat(5,minmax(0,1fr));gap:5px;align-items:center;margin-bottom:8px}.mr>span{font-weight:700;line-height:1.3}.mr small{display:block;font-weight:400;font-size:13px;color:var(--sub)}
+.mr button{padding:4px 2px;font-weight:700;font-size:18px;line-height:1.2}.mr .pic{width:min(100%,34px);margin:auto}
+.mr[data-c=r] [aria-pressed=true]{background:var(--r);border-color:var(--r);color:#fff}.mr[data-c=g] [aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}.mr[data-c=b] [aria-pressed=true]{background:var(--b);border-color:var(--b);color:#fff}</style>
+<form id="save" class="two" autocomplete="off" style="margin-top:20px">
+<div class="all ph" id="f-ph"><button type="button" class="see" hidden aria-label="写真を大きく見る"><img alt="撮影メモの写真"></button><label class="btn"><span>写真を撮る・選ぶ</span><input type="file" id="f-ph-in" accept="image/*"></label><button type="button" class="rm" hidden>外す</button></div>
+<style>.ph{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.see{padding:0;border:0;border-radius:8px;overflow:hidden;flex:none;line-height:0}.see img{width:96px;height:96px;object-fit:cover;display:block}.btn{position:relative;flex:1 1 150px;min-height:48px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;color:var(--ink);font-size:16px;padding:8px;text-align:center}.btn input{position:absolute;inset:0;width:100%;height:100%;margin:0!important;opacity:0;cursor:pointer}.btn:focus-within{outline:3px solid var(--ink);outline-offset:2px}.rec .see{float:right;margin:4px 0 8px 12px}.rec .chips{clear:both}#dPh{padding:12px}#dPh img{display:block;width:100%;max-height:75dvh;object-fit:contain}</style>
+<label class="all">タイトル<input id="f-title" maxlength="80"></label>
+<label>日付<input id="f-date" type="date"></label>
+<label>天気<select id="f-sky"><option value="">未選択<option>晴れ・順光<option>晴れ・逆光<option>薄曇り<option>曇り<option>雨<option>日陰<option>夕方<option>室内</select></label>
+<button class="main wide all">記録する</button>
 </form>
 </section>
 </main>
@@ -92,7 +97,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;min-h
 <section class="wrap sec">
 <h2>撮影の記録</h2><p class="sub" id="logSum"></p>
 <div class="seg" id="filt" style="margin:14px 0"><button data-f="todo">現像待ち</button><button data-f="done">評価済み</button><button data-f="all">すべて</button></div>
-<input id="q" type="search" placeholder="場所・フィルム・メモで探す" aria-label="記録を探す" style="margin-bottom:16px">
+<input id="q" type="search" placeholder="タイトル・天気で探す" aria-label="記録を探す" style="margin-bottom:16px">
 <div id="list"></div>
 </section>
 </main>
@@ -123,7 +128,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;min-h
 </section>
 <section class="wrap sec">
 <h2>バックアップ</h2>
-<p class="sub">記録はこの端末の中だけにあります。ブラウザのデータを消すと記録も消えるので、ときどき書き出してください。</p>
+<p class="sub">記録はこの端末の中だけにあります。ブラウザのデータを消すと記録も写真も消えるので、ときどき書き出してください。</p>
 <div class="row" style="margin-top:12px"><button class="main" id="exp">書き出す</button><button id="imp">読み込む</button><input type="file" id="impf" accept=".json,application/json" hidden></div>
 </section>
 <section class="wrap sec">
@@ -144,7 +149,7 @@ fieldset{border:0;padding:0;margin:18px 0 0}legend{font-weight:700;padding:0;mar
 <nav aria-label="画面"><button data-v="shoot">撮影</button><button data-v="log">記録</button><button data-v="set">補正・設定</button></nav>
 
 <dialog id="dRev" aria-labelledby="revT"><form method="dialog" id="revF">
-<h2 id="revT">現像結果</h2><p class="sub" id="revS"></p>
+<h2 id="revT">現像結果</h2><div class="ph" style="margin-top:6px"><button type="button" class="see" id="revP" hidden aria-label="写真を大きく見る"><img alt="撮影メモの写真"></button><p class="sub" id="revS" style="flex:1"></p></div>
 <fieldset><legend>写真の明るさ</legend><div class="five seg" id="rBr"></div>
 <p class="sub" style="margin-top:8px">スキャンは明るさが自動で直されることがあります。ネガが手元にあれば、影の部分が透明なら「暗い」、全体が濃ければ「明るい」を選んでください。</p></fieldset>
 <fieldset><legend>色のかたより</legend><div class="seg" id="rCast"></div><div class="seg" id="rStr" style="margin-top:8px"></div></fieldset>
@@ -156,20 +161,15 @@ fieldset{border:0;padding:0;margin:18px 0 0}legend{font-weight:700;padding:0;mar
 <dialog id="dEd" aria-labelledby="edT"><form method="dialog" id="edF">
 <h2 id="edT">記録を直す</h2>
 <div class="two" style="margin-top:12px">
-<label class="all">場所・被写体<input id="e-title" maxlength="80"></label>
+<div class="all ph" id="e-ph"><button type="button" class="see" hidden aria-label="写真を大きく見る"><img alt="撮影メモの写真"></button><label class="btn"><span>写真を撮る・選ぶ</span><input type="file" id="e-ph-in" accept="image/*"></label><button type="button" class="rm" hidden>外す</button></div>
+<label class="all">タイトル<input id="e-title" maxlength="80"></label>
 <label class="all">フィルター<select id="e-set"></select></label>
-<label class="all">撮影日時<input id="e-at" type="datetime-local" required></label>
-<label>フィルム<input id="e-film" maxlength="60"></label><label>天気・光<select id="e-sky"></select></label>
-<label>フィルム番号<input id="e-roll" maxlength="20"></label><label>コマ番号<input id="e-frame" type="number" min="0" max="99"></label>
-<label class="all">赤のマーク<select id="e-r"></select></label>
-<label class="all">緑のマーク<select id="e-g"></select></label>
-<label class="all">青のマーク<select id="e-b"></select></label>
-<label class="all">メモ<textarea id="e-memo" rows="2" maxlength="500"></textarea></label></div>
+<label>日付<input id="e-date" type="date" required></label>
+<label>天気<select id="e-sky"></select></label>
+<div class="all" id="e-marks"></div><div class="all"><p style="font-size:14px;margin-bottom:6px">撮った順番</p><div class="ord" id="e-ord" role="group" aria-label="撮った順番"></div></div></div>
 <div class="row" style="margin-top:14px"><button class="main" value="ok" style="flex:1">変更を保存</button><button value="no" formnovalidate>閉じる</button></div>
 </form></dialog>
-<dialog id="dPick" aria-labelledby="pkT"><h2 id="pkT"></h2><p class="sub" id="pkS"></p><div id="pkL"></div><button id="pkX" style="width:100%;margin-top:12px">閉じる</button>
-<style>#pkL{display:grid;gap:6px;margin-top:12px}#pkL button{display:grid;grid-template-columns:28px 44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;min-height:56px;padding:4px 14px}#pkL button.txt{grid-template-columns:minmax(0,1fr) auto;min-height:46px}#pkL b{font-size:24px;line-height:1}#pkL .pic{width:44px}#pkL [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.mk{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:2px 6px}.rd .mk{font-size:20px;font-weight:700}.rd .mk.t{font-size:14px}.mk .pic{width:32px}</style></dialog>
+<dialog id="dPh" aria-label="写真"><img alt="撮影メモの写真"><form method="dialog"><button style="width:100%;margin-top:10px">閉じる</button></form></dialog>
 <div id="toast" role="status" hidden><span></span><button hidden>元に戻す</button></div>
 
 <script>
@@ -188,32 +188,50 @@ const M=[
 ].map(m=>({...m,l:-L2(m.s)}));
 const icon=i=>`<div class="pic"><svg class="ic" viewBox="0 0 64 64" aria-hidden="true">${M[i].d}</svg></div>`;
 const SP=[4000,3200,2500,2000,1600,1250,1000,800,640,500,400,320,250,200,160,125,100,80,60,50,40,30,25,20,15,13,10,8,6,5,4,3].map(x=>({t:'1/'+x,l:-L2(x)})).concat([.4,.5,.6,.8,1,1.3,1.6,2,2.5,3.2,4,5,6,8,10,13,15].map(x=>({t:x+'秒',l:L2(x)})));
-// 測光値の段階：マーク1〜5と、その外側
-const RM=[{l:-L2(500),t:'1より明るい',s:'1/500'},...M.map((m,i)=>({l:m.l,i,t:String(i+1),s:'1/'+m.s})),{l:-3,t:'5より1段暗い',s:'1/8'},{l:-2,t:'5より2段暗い',s:'1/4'},{l:-1,t:'5より3段暗い',s:'1/2'},{l:0,t:'5より4段暗い',s:'1秒'}];
-const nr=l=>RM.reduce((b,q,i)=>Math.abs(q.l-l)<Math.abs(RM[b].l-l)?i:b,0);
 const near=l=>SP.reduce((b,s,i)=>Math.abs(s.l-l)<Math.abs(SP[b].l-l)?i:b,0);
-const SETS=['a','b'];
+const SETS=['a','b'],ORD=['rgb','rbg','grb','gbr','brg','bgr'];
 const ERR=[-1.5,-.7,0,.7,1.5],BR=['暗すぎる','少し暗い','ちょうどいい','少し明るい','明るすぎる'];
 const CAST={'':'なし',r:'赤い',g:'緑っぽい',b:'青い',c:'水色っぽい',m:'赤紫っぽい',y:'黄色い'},OPP={c:'r',m:'g',y:'b'};
 const f1=x=>(Math.abs(x)<.05?'0':(x>0?'+':'−')+Math.abs(x).toFixed(1));
 
 /* ---- 保存 ---- */
 const KEY='smena-trichrome-v1',E=x=>6-x; // EV(ISO100) と、ISO400・f16での速度(対数)の相互変換
-const D0=()=>({n:E(12.6),reads:{a:{r:E(8),g:E(9.6),b:E(8.8)},b:{r:E(9.6),g:E(11.8),b:E(11)}},used:{},title:'',film:'',sky:'',roll:'1',frame:'1',memo:''});
-let S={v:3,recs:[],unit:'s',base:-1,set:'a',sets:{a:{name:'Tiffen',loss:{r:4.6,g:3,b:3.8}},b:{name:'セロファン',loss:{r:3,g:.8,b:1.6}}},draft:D0()};
+const D0=()=>({n:E(12.6),reads:{a:{r:E(8),g:E(9.6),b:E(8.8)},b:{r:E(9.6),g:E(11.8),b:E(11)}},used:{a:{},b:{}},title:'',sky:'',date:'',ord:'',photo:''});
+let S={v:4,recs:[],base:-1,set:'a',sets:{a:{name:'Tiffen',loss:{r:4.6,g:3,b:3.8}},b:{name:'セロファン',loss:{r:3,g:.8,b:1.6}}},draft:D0()};
 const num=(x,a,b)=>typeof x==='number'&&isFinite(x)&&x>=a&&x<=b,str=(x,n=500)=>String(x??'').slice(0,n);
+const pid=x=>typeof x==='string'&&/^[\w-]{1,60}$/.test(x)?x:'';
 function cleanUsed(u){const o={};for(const c of CH){const x=u?.[c];if(!x||!Number.isInteger(x.i)||!M[x.i])return null;o[c]={i:x.i,n:[1,2,3,4].includes(x.n)?x.n:1}}return o}
 function cleanRec(r){
  const u=cleanUsed(r?.used);if(!u||!num(r?.read?.n,-15,8)||!num(r.at,0,8e15)||!r.id)return null;
  const read={n:r.read.n};for(const c of CH)read[c]=num(r.read[c],-15,8)?r.read[c]:null;
  const v=r.rev,rev=v&&ERR[v.br]!==undefined?{br:+v.br,cast:Object.hasOwn(CAST,v.cast)?v.cast:'',str:v.str===2?2:1,skip:!!v.skip,note:str(v.note)}:null;
- return{id:str(r.id,60),at:r.at,title:str(r.title,80),film:str(r.film,60),sky:str(r.sky,20),roll:str(r.roll,20),frame:str(r.frame,4),memo:str(r.memo),set:r.set==='b'?'b':'a',read,used:u,rev};
+ return{id:str(r.id,60),at:r.at,title:str(r.title,80),film:str(r.film,60),sky:str(r.sky,20),roll:str(r.roll,20),frame:str(r.frame,4),memo:str(r.memo),set:r.set==='b'?'b':'a',ord:ORD.includes(r.ord)?r.ord:'',photo:pid(r.photo),read,used:u,rev};
 }
-function adopt(o){if(o.unit==='ev'||o.unit==='s')S.unit=o.unit;if(num(o.base,-2,0))S.base=o.base;if(SETS.includes(o.set))S.set=o.set;for(const k of SETS){const q=o.sets?.[k];if(!q)continue;if(q.name)S.sets[k].name=str(q.name,20);for(const c of CH)if(num(q.loss?.[c],0,10))S.sets[k].loss[c]=q.loss[c]}}
+function adopt(o){if(num(o.base,-2,0))S.base=o.base;if(SETS.includes(o.set))S.set=o.set;for(const k of SETS){const q=o.sets?.[k];if(!q)continue;if(q.name)S.sets[k].name=str(q.name,20);for(const c of CH)if(num(q.loss?.[c],0,10))S.sets[k].loss[c]=q.loss[c]}}
+let loaded=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$('warn').hidden=true;return true}catch{$('warn').hidden=false;return false}}
-try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){if(o.v>=2)adopt(o);if(o.v!==3)S.unit='s';S.recs=(o.recs||[]).map(cleanRec).filter(Boolean);const d=o.draft||{};
- for(const k of['title','film','sky','roll','frame','memo'])if(k in d)S.draft[k]=str(d[k]);if(num(d.n,-15,8)){S.draft.n=d.n;for(const k of SETS)for(const c of CH)S.draft.reads[k][c]=num(d.reads?.[k]?.[c],-15,8)?d.reads[k][c]:null}
- for(const c of CH){const x=d.used?.[c];if(x&&M[x.i])S.draft.used[c]={i:x.i,n:1}}}}catch{}
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){if(o.v>=2)adopt(o);S.recs=(o.recs||[]).map(cleanRec).filter(Boolean);const d=o.draft||{};
+ for(const k of['title','sky','date'])if(k in d)S.draft[k]=str(d[k]);if(ORD.includes(d.ord))S.draft.ord=d.ord;S.draft.photo=pid(d.photo);loaded=true;if(num(d.n,-15,8)){S.draft.n=d.n;for(const k of SETS)for(const c of CH)S.draft.reads[k][c]=num(d.reads?.[k]?.[c],-15,8)?d.reads[k][c]:null}
+ for(const k of SETS)for(const c of CH){const x=d.used?.[k]?.[c];if(M[x])S.draft.used[k][c]=x}}}catch{}
+
+/* ---- 写真（IndexedDB。t=一覧用の小さい画像、f=大きい画像） ---- */
+let dbp;const db=()=>dbp??=new Promise((ok,ng)=>{const q=indexedDB.open('smena-trichrome-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>ok(q.result);q.onerror=()=>{dbp=null;ng(q.error)}});
+const tx=async(mode,fn)=>{const d=await db();return new Promise((ok,ng)=>{const t=d.transaction('p',mode),q=fn(t.objectStore('p'));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>ng(t.error)})};
+const getP=id=>tx('readonly',o=>o.get(id)).catch(()=>null),putP=(id,v)=>tx('readwrite',o=>o.put(v,id));
+async function shrink(file){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();
+ const mk=(max,q)=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const s=c.toDataURL('image/jpeg',q);c.width=c.height=0;return s};
+ return{t:mk(240,.7),f:mk(1200,.75)}}finally{URL.revokeObjectURL(u)}}
+async function showP(btn,id){btn.dataset.p=id;const v=id?await getP(id):null;if(btn.dataset.p!==id)return;btn.hidden=!v;if(v)btn.firstElementChild.src=v.t;else btn.firstElementChild.removeAttribute('src')}
+function field(id,get,set){const e=$(id),see=e.querySelector('.see'),rm=e.querySelector('.rm'),tx=e.querySelector('.btn span'),inp=$(id+'-in'),sub=e.closest('form').querySelector('button.main');let n=0;
+ const draw=()=>{showP(see,get());rm.hidden=!get();tx.textContent=get()?'写真を変える':'写真を撮る・選ぶ'};
+ inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;const k=++n;sub.disabled=true;tx.textContent='写真を準備しています';
+  try{const v=await shrink(f),nid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);await putP(nid,v);if(k===n)set(nid)}catch{toast('この写真は保存できませんでした')}
+  if(k===n){sub.disabled=false;draw()}};
+ rm.onclick=()=>{set('');draw()};
+ return()=>{n++;sub.disabled=false;draw()}}
+document.addEventListener('click',async x=>{const b=x.target.closest('.see');if(!b)return;const v=await getP(b.dataset.p);if(v){$('dPh').firstElementChild.src=v.f;$('dPh').showModal()}});
+async function tidy(){ // どの記録からも使われていない写真を消す（記録を正しく読めたときだけ）
+ if(!loaded)return;const use=new Set([S.draft.photo,...S.recs.map(r=>r.photo)]);try{for(const k of await tx('readonly',o=>o.getAllKeys()))if(!use.has(k))await tx('readwrite',o=>o.delete(k))}catch{}}
 
 /* ---- 計算（対数2＝段の世界で扱う） ---- */
 const lt=u=>M[u.i].l+L2(u.n);
@@ -223,12 +241,12 @@ const base=(read,c,k)=>read[c]??read.n+loss(c,k);
 function chErr(v,c){ // 評価 → その色の露光過不足（段）
  const k=OPP[v.cast]||v.cast,sg=OPP[v.cast]?-1:1,st=v.str===2?1.2:.6;
  return ERR[v.br]+(k?sg*st*(k===c?2/3:-1/3):0)}
-function offset(c,lum,film,set=S.set){ // 評価済みの記録から「ちょうどよかったはずの補正」を加重平均
+function offset(c,lum,set=S.set){ // 評価済みの記録から「ちょうどよかったはずの補正」を加重平均
  let w=1.5,s=S.base*w;
  for(const r of S.recs){if(!r.rev||r.rev.skip||r.set!==set)continue;
   const ideal=Math.max(-5,Math.min(4,lt(r.used[c])-base(r.read,c,set)-chErr(r.rev,c)));
   let k=lum==null?1:Math.exp(-((r.read.n-lum)**2)/12.5);
-  if(film!=null&&film.trim()!==r.film.trim())k*=.5;if(r.read[c]===null)k*=.6;
+  if(r.read[c]===null)k*=.6;
   s+=ideal*k;w+=k}
  return s/w}
 const OPT=M.map((_,i)=>({i,n:1}));
@@ -239,124 +257,127 @@ function suggest(T){ // 3色をまとめて選び、色のかたよりと露光�
   let c=(m<0?m*m:0);for(const x of d)c+=x*x+1.5*(x-m)**2;
   if(c<bc){bc=c;best={r,g,b}}}
  return best}
-function now(){const d=S.draft,q=dr(),T={};for(const c of CH)T[c]=base(q,c)+offset(c,q.n,d.film);
- const sug=suggest(T),used={};for(const c of CH)used[c]=d.used[c]||sug[c];return{T,sug,used}}
+function now(){const d=S.draft,q=dr(),T={};for(const c of CH)T[c]=base(q,c)+offset(c,q.n);
+ const sug=suggest(T),used={};for(const c of CH)used[c]={i:d.used[S.set][c]??sug[c].i,n:1};return{T,sug,used}}
 
 /* ---- 撮影画面 ---- */
-$('bands').innerHTML=CH.map(c=>`<section class="band" data-c="${c}"><h2>${JP[c]}</h2><div id="o-${c}"></div><button data-a="1" aria-label="${JP[c]}のマークを変える" style="width:100%;max-width:190px;margin-top:8px">変える</button></section>`).join('');
-$('reads').innerHTML=['n',...CH].map(c=>`<div class="rd" data-c="${c}"><div><b><span class="dot ${c}"></span>${c==='n'?'なし':JP[c]}</b><small id="h-${c}"></small></div><button data-s="-1" aria-label="${JP[c]}を暗い側へ">−</button><div><button id="i-${c}" class="mk" aria-label="${JP[c]}の測光値をマークで選ぶ"></button><input id="v-${c}" aria-label="${JP[c]}のEV" type="number" inputmode="decimal" step="0.1" min="-2" max="20"></div><button data-s="1" aria-label="${JP[c]}を明るい側へ">＋</button></div>`).join('');
+$('bands').innerHTML=CH.map(c=>`<section class="band" data-c="${c}"><h2>${JP[c]}</h2><div id="o-${c}"></div></section>`).join('');
+$('reads').innerHTML=['n',...CH].map(c=>`<div class="rd" data-c="${c}"><div><b><span class="dot ${c}"></span>${c==='n'?'なし':JP[c]}</b><small id="h-${c}"></small></div><button data-s="-1" aria-label="${JP[c]}を暗い側へ">−</button><div><input id="v-${c}" aria-label="${JP[c]}のEV" type="number" inputmode="decimal" step="0.1" min="-2" max="20"></div><button data-s="1" aria-label="${JP[c]}を明るい側へ">＋</button></div>`).join('');
 const ev=l=>6-l;
-function pick(title,sub,opts,sel,done){
- const o=opts.map(q=>typeof q==='number'?{i:q,s:'1/'+M[q].s,v:q}:q==='auto'?{t:'測らずに推定する',s:'',v:q}:{...q,v:q});
- $('pkT').textContent=title;$('pkS').textContent=sub;
- $('pkL').innerHTML=o.map((q,k)=>`<button data-k="${k}" class="${q.i===undefined?'txt':''}" aria-pressed="${q.v===sel}">${q.i===undefined?`<span>${q.t}</span>`:`<b>${q.i+1}</b>${icon(q.i)}<span>${M[q.i].n}</span>`}<span>${q.s}</span></button>`).join('');
- $('pkL').onclick=x=>{const b=x.target.closest('[data-k]');if(b){$('dPick').close();done(o[+b.dataset.k].v)}};$('dPick').showModal();$('dPick').scrollTop=0}
-$('pkX').onclick=()=>$('dPick').close();
-function drawIn(){const d={read:dr()};$('sets').innerHTML=SETS.map(k=>`<button data-k="${k}" aria-pressed="${k===S.set}">${esc(S.sets[k].name)}</button>`).join('');for(const c of['n',...CH]){const s=$('i-'+c),v=$('v-'+c),x=d.read[c];s.hidden=S.unit!=='s';v.hidden=S.unit!=='ev';{const q=x===null?null:RM[nr(x)];s.className='mk'+(q&&q.i!==undefined?'':' t');s.innerHTML=q?(q.i!==undefined?icon(q.i)+q.t:q.t):'推定'}
+const markRow=(c,sel,sug)=>`<div class="mr" data-c="${c}" role="group" aria-label="${JP[c]}で撮ったマーク"><span>${JP[c]}${sug!==undefined&&sug!==sel?`<small>提案 ${sug+1}</small>`:''}</span>${M.map((m,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===sel}" aria-label="${i+1} ${m.n} 1/${m.s}">${icon(i)}${i+1}</button>`).join('')}</div>`;
+const ordT=o=>[...o].map(c=>JP[c]).join('→');
+const ordRow=sel=>ORD.map(o=>`<button type="button" data-o="${o}" aria-pressed="${o===sel}" aria-label="${ordT(o)}">${[...o].map(c=>`<i style="background:var(--${c})">${JP[c]}</i>`).join('')}</button>`).join('');
+const day=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+const onDay=(s,t)=>{const[y,m,d]=s.split('-').map(Number),x=new Date(t);x.setFullYear(y,m-1,d);return +x};
+function drawIn(){const d={read:dr()};$('sets').innerHTML=SETS.map(k=>`<button data-k="${k}" aria-pressed="${k===S.set}">${esc(S.sets[k].name)}</button>`).join('');for(const c of['n',...CH]){const v=$('v-'+c),x=d.read[c];
   if(document.activeElement!==v)v.value=x===null?'':ev(x).toFixed(1);if(c!=='n')v.placeholder='推定'}
- for(const b of $('unit').children)b.setAttribute('aria-pressed',b.dataset.u===S.unit);
- $('unitHelp').textContent=(S.unit==='s'?'露出計をISO 400・f16に合わせ、出た速度にいちばん近いマークを選びます。細かく合わせたいときはEVで入れてください。':'露出計のEV（ISO 100基準）を入れます。')+'「なし」はフィルターなし、赤・緑・青はフィルターを露出計のレンズや受光部にかぶせて測った値です。＋が明るい側です。'}
+}
 function drawOut(){
- const d={read:dr(),used:S.draft.used},{T,sug,used}=now(),e={};
- for(const c of CH){const u=used[c],x=e[c]=lt(u)-T[c],own=u.i!==sug[c].i||u.n!==sug[c].n;
-  $('o-'+c).innerHTML=`${icon(u.i)}<div class="sp">${u.i+1}</div><div class="nm">${M[u.i].n} 1/${M[u.i].s}</div><div class="df">${own?'手動で変更':'提案'}<br>狙いとの差 ${f1(x)}段</div>`;
+ const d={read:dr()},{T,sug,used}=now(),e={};
+ $('ord').innerHTML=ordRow(S.draft.ord);$('marks').innerHTML=CH.map(c=>markRow(c,used[c].i,sug[c].i)).join('');
+ for(const c of CH){const u=sug[c],x=e[c]=lt(u)-T[c];
+  $('o-'+c).innerHTML=`${icon(u.i)}<div class="sp">${u.i+1}</div><div class="nm">${M[u.i].n} 1/${M[u.i].s}</div><div class="df">狙いとの差<br>${f1(x)}段</div>`;
   const typ=loss(c),df=base(d.read,c)-d.read.n,h=$('h-'+c);h.className='';
-  if(d.read[c]===null)h.textContent=`推定 ${S.unit==='s'?RM[nr(d.read.n+typ)].t:'EV '+ev(d.read.n+typ).toFixed(1)}`;
+  if(d.read[c]===null)h.textContent=`推定 EV ${ev(d.read.n+typ).toFixed(1)}`;
   else if(df<.3){h.textContent='フィルターで暗くなっていません。測り直してください';h.className='bad'}
   else if(Math.abs(df-typ)>1){h.textContent=`減光${df.toFixed(1)}段。ふだんは約${typ.toFixed(1)}段です`;h.className='bad'}
   else h.textContent=`減光 ${df.toFixed(1)}段`}
- $('h-n').textContent=S.unit==='s'?`EV ${ev(d.read.n).toFixed(1)}`:`f16で${SP[near(d.read.n)].t}`;
+ $('h-n').textContent=`f16で${SP[near(d.read.n)].t}`;
  const v=CH.map(c=>e[c]),m=(v[0]+v[1]+v[2])/3,out=[];
  if(m<-.6)out.push(`光が足りず、全体で約${(-m).toFixed(1)}段暗くなる見込みです。もっと明るい場所か時間を選んでください。`);
- else if(m>.6)out.push(`全体で約${m.toFixed(1)}段明るくなる見込みです。`+(CH.every(c=>used[c].i===0)?'いちばん速い1なので、これ以上は抑えられません。':''));
+ else if(m>.6)out.push(`全体で約${m.toFixed(1)}段明るくなる見込みです。`+(CH.every(c=>sug[c].i===0)?'いちばん速い1なので、これ以上は抑えられません。':''));
  else if(CH.every(c=>Math.abs(e[c])<=.6))out.push('明るさは狙いどおりの範囲です。');
- const lack=CH.filter(c=>used[c].i===4&&e[c]<-.6);if(lack.length&&m>=-.6)out.push(lack.map(c=>`${JP[c]}はいちばん遅い5でも約${(-e[c]).toFixed(1)}段足りません。`).join(''));
+ const lack=CH.filter(c=>sug[c].i===4&&e[c]<-.6);if(lack.length&&m>=-.6)out.push(lack.map(c=>`${JP[c]}はいちばん遅い5でも約${(-e[c]).toFixed(1)}段足りません。`).join(''));
  const hi=CH.reduce((a,c)=>e[c]>e[a]?c:a,'r'),lo=CH.reduce((a,c)=>e[c]<e[a]?c:a,'r');
  if(e[hi]-e[lo]>.75)out.push(`${JP[hi]}が強め、${JP[lo]}が弱めに出そうです。`);
- $('msg').textContent=out.join('');$('undoAdj').hidden=!Object.keys(d.used).length}
+ $('msg').textContent=out.join('');$('undoAdj').hidden=CH.every(c=>used[c].i===sug[c].i)}
 function upd(){save();drawIn();drawOut()}
-function setRead(c,x){if(c==='n')S.draft.n=x;else S.draft.reads[S.set][c]=x;S.draft.used={};upd()}
-$('unit').onclick=x=>{const u=x.target.dataset.u;if(u){S.unit=u;upd()}};
-$('sets').onclick=x=>{const k=x.target.dataset.k;if(k&&k!==S.set){S.set=k;S.draft.used={};all()}};
-$('reEst').onclick=()=>{const o=structuredClone(S.draft.reads);for(const k of SETS)S.draft.reads[k]={r:null,g:null,b:null};S.draft.used={};upd();toast('両方のフィルターの値を推定に戻しました',()=>{S.draft.reads=o;upd()})};
+function setRead(c,x){if(c==='n')S.draft.n=x;else S.draft.reads[S.set][c]=x;upd()}
+$('sets').onclick=x=>{const k=x.target.dataset.k;if(k&&k!==S.set){S.set=k;all()}};
+$('reEst').onclick=()=>{const o=structuredClone(S.draft.reads);for(const k of SETS)S.draft.reads[k]={r:null,g:null,b:null};upd();toast('両方のフィルターの値を推定に戻しました',()=>{S.draft.reads=o;upd()})};
 $('reads').addEventListener('click',x=>{const b=x.target.closest('[data-s]');if(!b)return;const c=b.parentNode.dataset.c,g=+b.dataset.s,cur=base(dr(),c);
- if(S.unit==='s')setRead(c,RM[Math.max(0,Math.min(RM.length-1,nr(cur)-g))].l);
- else setRead(c,6-Math.max(-2,Math.min(20,Math.round((ev(cur)+g*.1)*10)/10)))});
+ setRead(c,6-Math.max(-2,Math.min(20,Math.round((ev(cur)+g*.1)*10)/10)))});
 for(const c of['n',...CH]){
- $('i-'+c).onclick=()=>pick(c==='n'?'フィルターなしの測光値':JP[c]+'フィルター越しの測光値','露出計（ISO 400・f16）の速度に近いものを選びます。',[...(c==='n'?[]:['auto']),...RM],S.draft.reads[S.set][c]===null&&c!=='n'?'auto':RM[nr(base(dr(),c))],q=>setRead(c,q==='auto'?null:q.l));
  $('v-'+c).oninput=x=>{const t=x.target.value,n=parseFloat(t);if(t===''&&c!=='n'&&!x.target.validity.badInput)setRead(c,null);else if(n>=-2&&n<=20)setRead(c,6-n)};
  $('v-'+c).onblur=()=>setTimeout(drawIn)}
-$('bands').onclick=x=>{const b=x.target.closest('[data-a]');if(!b)return;const c=b.closest('.band').dataset.c;
- pick(`${JP[c]}で撮ったマーク`,'',M.map((m,i)=>i),now().used[c].i,i=>{S.draft.used[c]={i,n:1};upd()})};
-$('undoAdj').onclick=()=>{S.draft.used={};upd()};
-const FF=['title','film','sky','roll','frame','memo'];
-const fill=()=>FF.forEach(k=>$('f-'+k).value=S.draft[k]);
-const nextFrame=roll=>String(Math.min(99,Math.max(0,...S.recs.filter(r=>r.roll===roll).map(r=>+r.frame||0))+1));
-FF.forEach(k=>$('f-'+k).addEventListener('input',x=>{S.draft[k]=x.target.value;if(k==='roll'){S.draft.frame=nextFrame(x.target.value);$('f-frame').value=S.draft.frame}save();if(k==='film')drawOut()}));
-$('save').onsubmit=x=>{x.preventDefault();const d=S.draft,{used}=now();
- const r=cleanRec({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),at:Date.now(),...d,set:S.set,read:dr(),used,rev:null});
- const old=structuredClone(d),oset=S.set,pair=S.recs.some(q=>q.set!==r.set&&q.title===r.title&&q.roll===r.roll&&+q.frame===+r.frame-1&&r.at-q.at<36e5);S.recs.push(r);if(!save()){S.recs.pop();return toast('保存できませんでした')}
- Object.assign(d,{used:{},frame:nextFrame(d.roll)},pair?{title:'',memo:''}:{});S.set=r.set==='a'?'b':'a';fill();upd();
- toast(`${r.roll?r.roll+'本目 ':''}${r.frame}コマ目を記録。次は${S.sets[S.set].name}です`,()=>{S.set=oset;S.recs=S.recs.filter(q=>q.id!==r.id);S.draft=old;fill();upd();drawLog()});drawLog()};
+$('marks').onclick=x=>{const b=x.target.closest('[data-i]');if(b){const c=b.parentNode.dataset.c,i=+b.dataset.i;S.draft.used[S.set][c]=i;upd();document.querySelector(`#marks [data-c=${c}] [data-i="${i}"]`).focus()}};
+$('ord').onclick=x=>{const b=x.target.closest('[data-o]');if(b){const o=b.dataset.o;S.draft.ord=S.draft.ord===o?'':o;upd();document.querySelector(`#ord [data-o=${o}]`).focus()}};
+$('undoAdj').onclick=()=>{S.draft.used[S.set]={};upd()};
+const drawFp=field('f-ph',()=>S.draft.photo,v=>{S.draft.photo=v;save()});
+const fill=()=>{drawFp();$('f-title').value=S.draft.title;$('f-sky').value=S.draft.sky;fillDay()};
+function fillDay(){$('f-date').value=S.draft.date||day(Date.now())} // 日付を変えていなければ常に今日
+addEventListener('visibilitychange',()=>{if(!document.hidden&&!S.draft.date)fillDay()});
+for(const k of['title','sky'])$('f-'+k).addEventListener('input',x=>{S.draft[k]=x.target.value;save()});
+$('f-date').onchange=x=>{const v=x.target.value;S.draft.date=v===day(Date.now())?'':v;if(!v)fillDay();save()};
+$('save').onsubmit=x=>{x.preventDefault();const d=S.draft,t=Date.now();
+ const r=cleanRec({id:t.toString(36)+Math.random().toString(36).slice(2,7),at:d.date?onDay(d.date,t):t,title:d.title,sky:d.sky,ord:d.ord,photo:d.photo,set:S.set,read:dr(),used:now().used,rev:null});
+ S.recs.push(r);if(!save()){S.recs.pop();return toast('保存できませんでした')}
+ fillDay();all();toast(`${S.sets[r.set].name}の記録を保存しました`,()=>{S.recs=S.recs.filter(q=>q.id!==r.id);all()})};
 
 /* ---- 記録 ---- */
-let filt='todo';const rt=l=>S.unit==='ev'?ev(l).toFixed(1):RM[nr(l)].t;
-const when=t=>new Date(t).toLocaleString('ja-JP',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
-const place=r=>[r.roll&&r.roll+'本目',r.frame&&r.frame+'コマ目'].filter(Boolean).join(' ');
+let filt='todo';const rt=l=>ev(l).toFixed(1);
+const when=t=>new Date(t).toLocaleString('ja-JP',{year:'numeric',month:'numeric',day:'numeric'});
 const verdict=v=>BR[v.br]+(v.cast?`・${v.str===2?'かなり':'少し'}${CAST[v.cast]}`:'')+(v.skip?'（提案には不使用）':'');
 function drawLog(){
  const todo=S.recs.filter(r=>!r.rev).length;$('logSum').textContent=S.recs.length?`全${S.recs.length}件、うち現像結果待ちが${todo}件`:'';
  for(const b of $('filt').children)b.setAttribute('aria-pressed',b.dataset.f===filt);
  const q=$('q').value.trim().toLowerCase();
- const a=S.recs.filter(r=>(filt==='all'||(filt==='todo')===!r.rev)&&(!q||[r.title,S.sets[r.set].name,r.film,r.memo,r.sky,r.roll+'本目',r.rev?.note].join(' ').toLowerCase().includes(q))).sort((x,y)=>y.at-x.at);
- $('list').innerHTML=a.map(r=>`<article class="rec" data-id="${esc(r.id)}"><div class="top"><h3>${esc(r.title||'無題')}</h3><span class="sub" style="flex:none">${esc(place(r))}</span></div>
- <p class="sub">${esc([S.sets[r.set].name,when(r.at),r.sky,r.film].filter(Boolean).join('・'))}</p>
+ const a=S.recs.filter(r=>(filt==='all'||(filt==='todo')===!r.rev)&&(!q||[r.title,S.sets[r.set].name,r.memo,r.sky,when(r.at),r.rev?.note].join(' ').toLowerCase().includes(q))).sort((x,y)=>y.at-x.at);
+ $('list').innerHTML=a.map(r=>`<article class="rec" data-id="${esc(r.id)}"><div class="top"><h3>${esc(r.title||'無題')}</h3><span class="sub" style="flex:none">${esc(when(r.at))}</span></div>
+ ${r.photo?`<button class="see" data-p="${r.photo}" hidden aria-label="写真を大きく見る"><img alt="撮影メモの写真"></button>`:''}
+ <p class="sub">${esc([S.sets[r.set].name,r.sky].filter(Boolean).join('・'))}</p>
  <div class="chips">${CH.map(c=>`<div class="chip" style="background:var(--${c})">${icon(r.used[c].i)}<span>${r.used[c].i+1}${r.used[c].n>1?' ×'+r.used[c].n:''}</span></div>`).join('')}</div>
- <p class="sub">測光（${S.unit==='ev'?'EV':'マーク'}）：なし ${rt(r.read.n)}、${CH.map(c=>JP[c]+' '+(r.read[c]===null?'推定':rt(r.read[c]))).join('、')}</p>
+ ${r.ord?`<p><b>順番：${ordT(r.ord)}</b></p>`:''}
+ <p class="sub">測光（EV）：なし ${rt(r.read.n)}、${CH.map(c=>JP[c]+' '+(r.read[c]===null?'推定':rt(r.read[c]))).join('、')}</p>
  ${r.memo?`<p style="overflow-wrap:anywhere">${esc(r.memo)}</p>`:''}${r.rev?`<p class="res" style="margin-top:8px">結果：${esc(verdict(r.rev))}</p>${r.rev.note?`<p style="overflow-wrap:anywhere">${esc(r.rev.note)}</p>`:''}`:''}
  <div class="row" style="margin-top:10px"><button data-d="rev" class="${r.rev?'':'main'}">${r.rev?'評価を直す':'現像結果を入れる'}</button><button data-d="edit">編集</button><button data-d="del">削除</button></div></article>`).join('')
- ||`<p class="sub" style="padding:24px 0">${q?'見つかりませんでした。':!S.recs.length?'まだ記録がありません。撮影画面で「この条件で記録する」を押すと、ここに並びます。':filt==='todo'?'現像結果待ちのコマはありません。':'評価したコマはまだありません。'}</p>`}
+ ||`<p class="sub" style="padding:24px 0">${q?'見つかりませんでした。':!S.recs.length?'まだ記録がありません。撮影画面で「記録する」を押すと、ここに並びます。':filt==='todo'?'現像結果待ちのコマはありません。':'評価したコマはまだありません。'}</p>`;
+ for(const b of $('list').querySelectorAll('.see'))showP(b,b.dataset.p)}
 $('filt').onclick=x=>{if(x.target.dataset.f){filt=x.target.dataset.f;drawLog()}};$('q').oninput=drawLog;
-let cur,rv;
+let cur,rv,eu,eo,ep='';const drawEp=field('e-ph',()=>ep,v=>{ep=v});
+const drawEo=()=>$('e-ord').innerHTML=ordRow(eo);
+$('e-ord').onclick=x=>{const b=x.target.closest('[data-o]');if(b){eo=eo===b.dataset.o?'':b.dataset.o;drawEo()}};
+const drawEm=()=>$('e-marks').innerHTML='<p style="font-size:14px;margin-bottom:6px">撮ったマーク</p>'+CH.map(c=>markRow(c,eu[c])).join('');
+$('e-marks').onclick=x=>{const b=x.target.closest('[data-i]');if(b){eu[b.parentNode.dataset.c]=+b.dataset.i;drawEm()}};
 const segs=()=>{const p=(id,k)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',String(rv[k])===b.dataset.k)};p('rBr','br');p('rCast','cast');p('rStr','str');$('rStr').hidden=!rv.cast};
 $('rBr').innerHTML=BR.map((t,i)=>`<button type="button" data-k="${i}">${t}</button>`).join('');
 $('rCast').innerHTML=Object.entries(CAST).map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('');
 $('rStr').innerHTML='<button type="button" data-k="1">少し</button><button type="button" data-k="2">かなり</button>';
 for(const[id,k]of[['rBr','br'],['rCast','cast'],['rStr','str']])$(id).onclick=x=>{const v=x.target.dataset.k;if(v!==undefined){rv[k]=k==='cast'?v:+v;segs()}};
 $('list').onclick=x=>{const b=x.target.closest('[data-d]');if(!b)return;cur=S.recs.find(r=>r.id===b.closest('.rec').dataset.id);if(!cur)return;
- if(b.dataset.d==='rev'){rv={br:2,cast:'',str:1,...cur.rev};$('revS').textContent=[cur.title||'無題',S.sets[cur.set].name,place(cur)].filter(Boolean).join('・');$('rNote').value=cur.rev?.note||'';$('rSkip').checked=!!cur.rev?.skip;segs();$('dRev').returnValue='';$('dRev').showModal()}
- if(b.dataset.d==='edit'){$('e-set').innerHTML=SETS.map(k=>`<option value="${k}">${esc(S.sets[k].name)}</option>`).join('');$('e-set').value=cur.set;for(const k of FF)$('e-'+k).value=cur[k];const t=new Date(cur.at);$('e-at').value=new Date(cur.at-t.getTimezoneOffset()*6e4).toISOString().slice(0,16);
-  for(const c of CH){$('e-'+c).value=cur.used[c].i}$('dEd').returnValue='';$('dEd').showModal()}
+ if(b.dataset.d==='rev'){rv={br:2,cast:'',str:1,...cur.rev};showP($('revP'),cur.photo);$('revS').textContent=[cur.title||'無題',S.sets[cur.set].name,when(cur.at)].filter(Boolean).join('・');$('rNote').value=cur.rev?.note||'';$('rSkip').checked=!!cur.rev?.skip;segs();$('dRev').returnValue='';$('dRev').showModal()}
+ if(b.dataset.d==='edit'){$('e-set').innerHTML=SETS.map(k=>`<option value="${k}">${esc(S.sets[k].name)}</option>`).join('');$('e-set').value=cur.set;$('e-title').value=cur.title;$('e-sky').value=cur.sky;$('e-date').value=day(cur.at);eu=Object.fromEntries(CH.map(c=>[c,cur.used[c].i]));drawEm();eo=cur.ord;drawEo();ep=cur.photo;drawEp();$('dEd').returnValue='';$('dEd').showModal()}
  if(b.dataset.d==='del'){const r=cur;S.recs=S.recs.filter(q=>q!==r);all();toast('記録を削除しました',()=>{S.recs.push(r);all()})}};
 $('dRev').onclose=()=>{if($('dRev').returnValue!=='ok')return;const o=cur.rev;cur.rev={...rv,note:$('rNote').value,skip:$('rSkip').checked};const r=cur;all();toast(r.rev.skip?'評価を保存しました':'評価を保存し、次の提案に反映しました',()=>{r.rev=o;all()})};
 $('e-sky').innerHTML=$('f-sky').innerHTML;
-for(const c of CH){$('e-'+c).innerHTML=M.map((m,i)=>`<option value="${i}">${i+1} ${m.n} 1/${m.s}</option>`).join('')}
-$('dEd').onclose=()=>{if($('dEd').returnValue!=='ok')return;cur.set=$('e-set').value;for(const k of FF)cur[k]=$('e-'+k).value;const t=new Date($('e-at').value).getTime();if(t>0&&t!==Math.floor(cur.at/6e4)*6e4)cur.at=t;for(const c of CH)cur.used[c]={i:+$('e-'+c).value,n:cur.used[c].n};all();toast('変更を保存しました')};
+$('dEd').onclose=()=>{if($('dEd').returnValue!=='ok')return;cur.set=$('e-set').value;cur.title=$('e-title').value;cur.sky=$('e-sky').value;cur.ord=eo;cur.photo=ep;const v=$('e-date').value;if(v)cur.at=onDay(v,cur.at);for(const c of CH)if(cur.used[c].i!==eu[c])cur.used[c]={i:eu[c],n:1};all();toast('変更を保存しました')};
 
 /* ---- 補正・設定 ---- */
 function drawSet(){
  const n=S.recs.filter(r=>r.rev&&!r.rev.skip&&r.set===S.set).length,nm=S.sets[S.set].name;
- $('corSum').textContent=n?`${nm}で評価した${n}コマから計算した平均です。撮影画面では、明るさとフィルムが近いコマほど重く見ます。`:`${nm}はまだ現像結果の評価がないため、最初の補正値で提案しています。`;
+ $('corSum').textContent=n?`${nm}で評価した${n}コマから計算した平均です。撮影画面では、明るさが近いコマほど重く見ます。`:`${nm}はまだ現像結果の評価がないため、最初の補正値で提案しています。`;
  $('cor').innerHTML=CH.map(c=>{const o=offset(c),w=Math.min(50,Math.abs(o)/3*50);return `<div class="cor"><span>${JP[c]}</span><div class="track"><i style="background:var(--${c});width:${w}%;left:${o<0?50-w:50}%"></i><u></u></div><b>${f1(o)}段</b></div>`}).join('');
  $('s-base').value=String(S.base);
  $('fsets').innerHTML=SETS.map(k=>`<div data-k="${k}"><label class="all">名前<input id="n-${k}" data-c="name" maxlength="20" value="${esc(S.sets[k].name)}"></label>${CH.map(c=>`<label>${JP[c]}（段）<input id="l-${k}${c}" data-c="${c}" type="number" inputmode="decimal" step="0.1" min="0" max="10" value="${S.sets[k].loss[c]}"></label>`).join('')}<p class="sub">いまの推定：${CH.map(c=>JP[c]+' '+loss(c,k).toFixed(1)).join('、')}段</p></div>`).join('')}
 $('s-base').onchange=x=>{S.base=+x.target.value;all()};
 $('fsets').onchange=x=>{const c=x.target.dataset.c,q=S.sets[x.target.closest('[data-k]').dataset.k],v=x.target.value.trim();if(c==='name'){if(v)q.name=v}else if(v!==''&&+v>=0&&+v<=10)q.loss[c]=+v;all()};
 $('legend').innerHTML=M.map((m,i)=>`<div>${icon(i)}<b>${i+1}</b>${m.n}<br>1/${m.s}</div>`).join('');
-$('exp').onclick=async()=>{const d=new Date(),p=n=>String(n).padStart(2,'0'),name=`trichrome-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.json`,f=new File([JSON.stringify({app:KEY,...S},null,1)],name,{type:'application/json'});
+$('exp').onclick=async()=>{const d=new Date(),p=n=>String(n).padStart(2,'0'),name=`trichrome-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.json`,photos={};for(const id of new Set([S.draft.photo,...S.recs.map(r=>r.photo)]))if(id){const v=await getP(id);if(v)photos[id]=v}
+ const f=new File([JSON.stringify({app:KEY,...S,photos})],name,{type:'application/json'});
  try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)};
 $('imp').onclick=()=>$('impf').click();
 $('impf').onchange=async x=>{const f=x.target.files[0];x.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!==KEY||!Array.isArray(o.recs))throw 0;
   const old=structuredClone(S),was=S.recs.length,m=new Map(S.recs.map(r=>[r.id,r]));for(const r of o.recs.map(cleanRec))if(r&&(!m.has(r.id)||(!m.get(r.id).rev&&r.rev)))m.set(r.id,r);
-  if(!was)adopt(o);S.recs=[...m.values()];S.draft.frame=nextFrame(S.draft.roll);fill();all();toast(`${S.recs.length-was}件を追加しました`,()=>{S=old;fill();all()})}catch{toast('このアプリの書き出しファイルではないようです')}};
+  const ok=x=>typeof x==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x);let bad=0;for(const r of m.values()){const v=r.photo&&Object.hasOwn(o.photos||{},r.photo)?o.photos[r.photo]:null;if(v&&ok(v.t)&&ok(v.f))await putP(r.photo,{t:v.t,f:v.f}).catch(()=>bad++)}
+  if(!was)adopt(o);S.recs=[...m.values()];fill();all();toast(`${S.recs.length-was}件を追加しました${bad?`。写真${bad}枚は保存できませんでした`:''}`,()=>{S=old;fill();all()})}catch{toast('このアプリの書き出しファイルではないようです')}};
 
 /* ---- 共通 ---- */
 let tt;function toast(t,undo){const e=$('toast'),b=e.lastElementChild;e.firstElementChild.textContent=t;b.hidden=!undo;b.onclick=()=>{e.hidden=true;undo()};e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,undo?7000:3500)}
 function all(){upd();drawLog();drawSet()}
 function show(v){for(const k of['shoot','log','set'])$('v-'+k).hidden=k!==v;for(const b of document.querySelectorAll('nav button'))b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0);all()}
 document.querySelector('nav').onclick=x=>{const v=x.target.dataset.v;if(v)show(v)};
-fill();show('shoot');
+fill();show('shoot');tidy();
 if(location.protocol==='https:'||location.hostname==='localhost'){
  const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);
  try{navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}catch{}}
